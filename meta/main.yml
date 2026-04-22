@@ -1,20 +1,31 @@
 galaxy_info:
-  author: sonia
+  role_name: quiz_ansible
+  namespace: denfr18
+  author: Sonia
   description: Déploie l'application quiz-ansible (Node.js) sur Debian/Ubuntu et RedHat/Rocky Linux
   license: MIT
   min_ansible_version: "2.14"
+
   platforms:
     - name: Ubuntu
       versions:
-        - all
+        - focal
+        - jammy
+        - noble
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
     - name: EL
       versions:
         - "8"
         - "9"
+
   galaxy_tags:
     - nodejs
     - quiz
     - webapp
     - deployment
+    - tp
 
 dependencies: []

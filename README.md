@@ -1,38 +1,94 @@
-Role Name
-=========
+ansible-role-quiz-ansible
+=========================
 
-A brief description of the role goes here.
+Rôle Ansible pour déployer l'application quiz-ansible (une app Node.js/Vite) sur des serveurs Linux.
+Compatible Debian/Ubuntu et RedHat/Rocky Linux.
 
-Requirements
-------------
+Ce que fait le rôle
+-------------------
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- Met à jour les paquets
+- Installe git et Node.js (via NodeSource)
+- Clone le dépôt quiz-ansible
+- Fait un `npm install` puis un `npm run build`
+- Installe `serve` en global
+- Lance l'app en tâche de fond sur le port 3000
 
-Role Variables
---------------
+Prérequis
+---------
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+- Ansible 2.14 ou plus récent
+- Accès root (ou sudo) sur la machine cible
+- Accès internet pour récupérer Node.js et cloner le dépôt
 
-Dependencies
-------------
+Variables
+---------
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+Les valeurs par défaut sont dans `defaults/main.yml` :
 
-Example Playbook
-----------------
+| Variable         | Valeur par défaut                                       | Description                              |
+|------------------|---------------------------------------------------------|------------------------------------------|
+| `quiz_repo`      | https://gitlab.com/ftutorials-labs/quiz-ansible.git     | URL du dépôt à cloner                    |
+| `quiz_dest`      | /opt/quiz-ansible                                       | Répertoire de déploiement                |
+| `quiz_version`   | main                                                    | Branche / tag Git à utiliser             |
+| `quiz_port`      | 3000                                                    | Port d'écoute de l'application           |
+| `quiz_log`       | /var/log/quiz-ansible.log                               | Fichier de log                           |
+| `nodejs_version` | "23"                                                    | Version majeure de Node.js à installer   |
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+Exemple de playbook
+-------------------
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+```yaml
+---
+- name: Déploiement de quiz-ansible
+  hosts: all
+  become: true
+  roles:
+    - ansible-role-quiz-ansible
+```
 
-License
+Pour changer le port d'écoute :
+
+```yaml
+- hosts: all
+  become: true
+  roles:
+    - role: ansible-role-quiz-ansible
+      vars:
+        quiz_port: 8080
+```
+
+Exécution :
+
+```bash
+ansible-playbook -i inventaire playbooks/ansible-role-quiz-ansible.yaml
+```
+
+Une fois terminé, l'application est accessible sur `http://<ip_du_serveur>:3000`.
+
+Structure
+---------
+
+```
+ansible-role-quiz-ansible/
+├── defaults/main.yml   # variables modifiables
+├── handlers/main.yml
+├── meta/main.yml       # infos pour Ansible Galaxy
+├── tasks/
+│   ├── main.yml        # logique principale
+│   ├── debian.yml      # install Node.js sur Debian/Ubuntu
+│   └── redhat.yml      # install Node.js sur RedHat/Rocky
+├── tests/
+├── vars/main.yml
+└── README.md
+```
+
+Licence
 -------
 
-BSD
+MIT
 
-Author Information
-------------------
+Auteur
+------
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+Rôle réalisé dans le cadre d'un TP Ansible.
