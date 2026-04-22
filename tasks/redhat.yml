@@ -1,0 +1,29 @@
+---
+- name: Mettre à jour tous les paquets
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+    update_cache: true
+
+- name: Installer git et procps-ng
+  ansible.builtin.dnf:
+    name:
+      - git
+      - procps-ng
+    state: present
+
+- name: Télécharger le script NodeSource pour RedHat
+  ansible.builtin.get_url:
+    url: https://rpm.nodesource.com/setup_{{ nodejs_version }}.x
+    dest: /tmp/setup_nodejs.sh
+    mode: "0755"
+
+- name: Exécuter le script NodeSource
+  ansible.builtin.shell:
+    cmd: bash /tmp/setup_nodejs.sh
+  changed_when: true
+
+- name: Installer Node.js
+  ansible.builtin.dnf:
+    name: nodejs
+    state: present

@@ -1,0 +1,28 @@
+---
+- name: Mettre à jour le cache apt
+  ansible.builtin.apt:
+    update_cache: true
+
+- name: Installer git et curl
+  ansible.builtin.apt:
+    name:
+      - git
+      - curl
+    state: present
+
+- name: Télécharger le script NodeSource pour Debian
+  ansible.builtin.get_url:
+    url: https://deb.nodesource.com/setup_{{ nodejs_version }}.x
+    dest: /tmp/setup_nodejs.sh
+    mode: "0755"
+
+- name: Exécuter le script NodeSource
+  ansible.builtin.shell:
+    cmd: bash /tmp/setup_nodejs.sh
+  changed_when: true
+
+- name: Installer Node.js
+  ansible.builtin.apt:
+    name: nodejs
+    state: present
+    update_cache: true

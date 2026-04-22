@@ -1,0 +1,7 @@
+---
+quiz_repo: https://gitlab.com/ftutorials-labs/quiz-ansible.git
+quiz_dest: /opt/quiz-ansible
+quiz_version: main
+quiz_log: /var/log/quiz-ansible.log
+quiz_port: 3000
+nodejs_version: "23"

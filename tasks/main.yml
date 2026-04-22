@@ -1,0 +1,50 @@
+---
+- name: Inclure les tâches Debian/Ubuntu
+  ansible.builtin.include_tasks: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: Inclure les tâches RedHat/Rocky
+  ansible.builtin.include_tasks: redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Cloner le dépôt quiz-ansible
+  ansible.builtin.git:
+    repo: "{{ quiz_repo }}"
+    dest: "{{ quiz_dest }}"
+    version: "{{ quiz_version }}"
+    force: true
+
+- name: Installer les dépendances npm
+  ansible.builtin.shell:
+    cmd: npm install
+    chdir: "{{ quiz_dest }}"
+  changed_when: true
+
+- name: Compiler l'application
+  ansible.builtin.shell:
+    cmd: npm run build
+    chdir: "{{ quiz_dest }}"
+  changed_when: true
+
+- name: Installer serve en global
+  ansible.builtin.shell:
+    cmd: npm install -g serve
+  changed_when: true
+
+- name: Lancer l'application en tâche de fond (async)
+  ansible.builtin.shell:
+    cmd: serve -s dist -l {{ quiz_port }}
+    chdir: "{{ quiz_dest }}"
+  async: 3600
+  poll: 0
+  changed_when: true
+
+- name: Attendre que le port {{ quiz_port }} réponde
+  ansible.builtin.wait_for:
+    port: "{{ quiz_port }}"
+    host: 127.0.0.1
+    timeout: 30
+
+- name: Afficher l'URL d'accès
+  ansible.builtin.debug:
+    msg: "quiz-ansible disponible sur {{ inventory_hostname }}:{{ quiz_port }}"
